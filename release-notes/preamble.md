@@ -19,5 +19,3 @@ Each checklist follows that airplane's POH, its STC supplements and avionics fli
 Imported checklists don't update themselves: delete and import again after each new release.
 
 Report errors or suggestions to the Flight Safety Officer, flightsafety@flyingparticles.org.
-
-**Always use the POH carried in the airplane.** These checklists do not replace it.
