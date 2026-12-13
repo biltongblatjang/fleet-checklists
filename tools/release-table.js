@@ -35,14 +35,21 @@ const rows = walk(root).map(p => path.relative(root, p))
   .sort((a, b) => a.make.localeCompare(b.make) || a.model.localeCompare(b.model) ||
     a.tails.localeCompare(b.tails) || (a.intro - b.intro));
 
+// Official releases (v* tags) list only the files pilots use: the printable PDF, ForeFlight,
+// Garmin Pilot and the card. CSV and G3X/GTN (.ace) files are still attached to every release
+// and listed in the rolling build's table.
+const official = /^v/.test(tag);
+const cols = official
+  ? [['4col', '4-col printable PDF'], ['fmd', 'Jeppesen ForeFlight'], ['gplt', 'Garmin Pilot™']]
+  : [['4col', '4-col printable PDF'], ['csv', 'CSV spreadsheet'], ['ace', 'Garmin G3X™/GTN™'], ['gplt', 'Garmin Pilot™'], ['fmd', 'Jeppesen ForeFlight']];
 const out = [
-  '| Make | Aircraft | Model | Version | 4-col printable PDF | CSV spreadsheet | Garmin G3X™/GTN™ | Garmin Pilot™ | Jeppesen ForeFlight | Quick-reference card (2-sided, half letter) |',
-  '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'];
+  '| Make | Aircraft | Model | Version | ' + cols.map(c => c[1]).join(' | ') + ' | Quick-reference card (2-sided, half letter) |',
+  '| ' + Array(cols.length + 5).fill('---').join(' | ') + ' |'];
 let last = null;
 for (const r of rows) {
   const f = ext => `[${ext}](${dl(r.asset + '.' + (ext === '4col' ? '4col.pdf' : ext))})`;
   out.push(`| ${r.make === last ? '' : r.make} | ${r.tails} | ${r.model} | ${r.intro ? 'Intro' : 'Standard'} | ` +
-    ['4col', 'csv', 'ace', 'gplt', 'fmd'].map(f).join(' | ') + ` | ${r.card} |`);
+    cols.map(c => f(c[0])).join(' | ') + ` | ${r.card} |`);
   last = r.make;
 }
 console.log(out.join('\n'));
